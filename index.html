@@ -14,7 +14,8 @@
     --accent: #e8ff47;
     --accent2: #ff6b35;
     --text: #f0f0f0;
-    --muted: #666;
+    --muted: #949494;
+    --knob: #666;
     --success: #4ade80;
   }
 
@@ -60,7 +61,7 @@
 
   .tag {
     display: inline-block;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--accent);
@@ -100,7 +101,7 @@
   .card:nth-child(4) { animation-delay: 0.3s; }
 
   .card-label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--accent);
@@ -122,7 +123,7 @@
 
   label {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     letter-spacing: 0.08em;
     margin-bottom: 0.6rem;
@@ -175,6 +176,24 @@
 
   .toggle-row:last-child { border-bottom: none; }
 
+  input::placeholder { color: var(--muted); opacity: 1; }
+
+  .rate-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0.9rem 0 auto;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  input[type="number"].rate-input {
+    width: 4.6rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.9rem;
+    text-align: right;
+  }
+
   .toggle-label {
     font-size: 0.75rem;
     color: var(--muted);
@@ -200,7 +219,7 @@
     height: 16px;
     left: 3px;
     top: 3px;
-    background: var(--muted);
+    background: var(--knob);
     transition: 0.2s;
   }
 
@@ -249,7 +268,7 @@
   }
 
   .result-main .label {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--muted);
@@ -295,7 +314,7 @@
     border: 1px solid rgba(232,255,71,0.15);
     padding: 1rem;
     margin-top: 1.5rem;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
     line-height: 1.6;
   }
@@ -307,7 +326,7 @@
     border: 1px solid var(--border);
     color: var(--muted);
     font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 0.6rem 1.2rem;
@@ -323,7 +342,7 @@
     display: block;
     text-align: center;
     margin-top: 1rem;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--muted);
     letter-spacing: 0.05em;
   }
@@ -331,21 +350,11 @@
   .contract-link a { color: var(--accent); text-decoration: none; }
   .contract-link a:hover { text-decoration: underline; }
 
-  .ad-slot {
-    border: 1px dashed var(--border);
-    padding: 1.5rem;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-top: 2rem;
-  }
 
   footer {
     text-align: center;
     margin-top: 3rem;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     color: var(--muted);
     letter-spacing: 0.05em;
   }
@@ -429,7 +438,11 @@
     </div>
 
     <div class="toggle-row">
-      <span class="toggle-label">Add VAT / Sales Tax (20%)</span>
+      <span class="toggle-label">Add VAT / Sales Tax</span>
+      <span class="rate-wrap">
+        <input type="number" id="tva-rate" class="rate-input" value="20" min="0" max="100" step="0.01" inputmode="decimal" aria-label="VAT or sales tax rate, in percent">
+        <span aria-hidden="true">%</span>
+      </span>
       <label class="toggle">
         <input type="checkbox" id="tva">
         <span class="toggle-slider"></span>
@@ -469,7 +482,6 @@
     <a href="https://artbyrox.github.io/generator-contract" target="_blank">Contract Generator</a>
   </div>
 
-  <div class="ad-slot">Advertisement — Google AdSense</div>
 
   <footer>
     FreelanceKit &nbsp;·&nbsp; free tools for freelancers &nbsp;·&nbsp; no signup required
@@ -477,6 +489,19 @@
 </div>
 
 <script>
+  const DEFAULT_VAT = 20;
+
+  // Cota de TVA din câmp, în procente (0–100). Câmp gol sau nevalid: cota de pornire.
+  function vatRate() {
+    const n = parseFloat(document.getElementById('tva-rate').value.replace(',', '.'));
+    if (!isFinite(n)) return DEFAULT_VAT;
+    return Math.min(100, Math.max(0, n));
+  }
+
+  function fmtRate(rate) {
+    return rate.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
   let currentCurrency = 'USD';
 
   function updateCurrency() {
@@ -524,7 +549,9 @@
     if (profitOn) { margin = subtotal * 0.1; subtotal += margin; }
 
     let vatVal = 0;
-    if (vatOn) { vatVal = subtotal * 0.20; subtotal += vatVal; }
+    const vatPct = vatRate();
+    document.getElementById('tva-rate').value = vatPct;
+    if (vatOn) { vatVal = subtotal * vatPct / 100; subtotal += vatVal; }
 
     document.getElementById('currency-label').textContent = currentCurrency;
 
@@ -535,7 +562,7 @@
       { label: `Labor (${hours}h + ${val('buffer')}% buffer = ${totalHours.toFixed(1)}h)`, value: fmt(laborBase) },
       totalExpenses > 0 ? { label: 'Total expenses', value: fmt(totalExpenses), cls: 'highlight' } : null,
       profitOn ? { label: 'Profit margin (10%)', value: fmt(margin), cls: 'highlight' } : null,
-      vatOn ? { label: 'VAT / Sales Tax (20%)', value: fmt(vatVal), cls: 'highlight' } : null,
+      vatOn ? { label: `VAT / Sales Tax (${fmtRate(vatPct)}%)`, value: fmt(vatVal), cls: 'highlight' } : null,
       { label: 'TOTAL TO INVOICE', value: fmt(subtotal), cls: 'total' },
     ].filter(Boolean);
 
