@@ -44,18 +44,16 @@
 
   header { margin-bottom: 2rem; }
 
-  .tag {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--navy);
-    border: 1px solid #CBD5E1;
-    border-radius: 999px;
-    padding: 0.3rem 0.8rem;
-    margin-bottom: 1rem;
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
   }
+
+  .brand-name { font-family: var(--font-title); font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+  .brand-link { color: var(--navy); font-size: 0.95rem; font-weight: 600; padding: 0.7rem 0; }
 
   h1 {
     font-family: var(--font-title);
@@ -87,6 +85,11 @@
     font-size: 1rem;
     padding: 0.6rem 0.8rem;
   }
+
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 
   textarea { resize: vertical; min-height: 88px; }
   select { cursor: pointer; }
@@ -165,11 +168,6 @@
     font-size: 0.9rem;
     pointer-events: none;
   }
-
-  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
-
-  input[type="number"]::-webkit-outer-spin-button,
-  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 
   .toggle-row {
     display: flex;
@@ -328,14 +326,17 @@
 <body>
 <div class="container">
   <header>
-    <div class="tag">Free tool · FreelanceKit</div>
+    <div class="brand">
+      <span class="brand-name">FreelanceKit</span>
+      <a class="brand-link" href="https://artbyrox.github.io/freelancer-contract-generator/">Contract generator</a>
+    </div>
     <h1>Freelancer<br><span>Price Calculator</span></h1>
     <p class="subtitle">Calculate the right price for your projects.</p>
   </header>
 
   <!-- CARD 1: Rate & Time -->
   <div class="card">
-    <div class="card-label">01 — Rate & Time</div>
+    <div class="card-label">Rate &amp; time</div>
     <div class="grid-2">
       <div class="field">
         <label for="tarif">Desired hourly rate</label>
@@ -363,7 +364,7 @@
 
   <!-- CARD 2: Expenses -->
   <div class="card">
-    <div class="card-label">02 — Expenses</div>
+    <div class="card-label">Expenses</div>
     <div class="grid-2">
       <div class="field">
         <label for="cheltuieli">Materials / Software</label>
@@ -384,17 +385,17 @@
 
   <!-- CARD 3: Options -->
   <div class="card">
-    <div class="card-label">03 — Options</div>
+    <div class="card-label">Options</div>
 
     <div class="field">
       <label for="currency-select">Currency</label>
       <select id="currency-select" onchange="updateCurrency()">
-        <option value="USD">USD — US Dollar</option>
-        <option value="EUR">EUR — Euro</option>
-        <option value="GBP">GBP — British Pound</option>
-        <option value="CAD">CAD — Canadian Dollar</option>
-        <option value="AUD">AUD — Australian Dollar</option>
-        <option value="RON">RON — Romanian Leu</option>
+        <option value="USD">USD (US Dollar)</option>
+        <option value="EUR">EUR (Euro)</option>
+        <option value="GBP">GBP (British Pound)</option>
+        <option value="CAD">CAD (Canadian Dollar)</option>
+        <option value="AUD">AUD (Australian Dollar)</option>
+        <option value="RON">RON (Romanian Leu)</option>
       </select>
     </div>
 
@@ -549,7 +550,7 @@
     const [low, high] = currentCurrency === 'RON' ? [50, 150] : [25, 100];
     if (perHour < low) tip = `<strong>Heads up:</strong> Your effective rate (${fmt(perHour)}/h) is below market average for most freelance markets. Consider raising your rate.`;
     else if (perHour < high) tip = `<strong>Looks good:</strong> Your rate is competitive for most freelance markets. Make sure to include communication time in your estimates.`;
-    else tip = `<strong>Premium rate:</strong> Your rate is on the higher end — make sure your portfolio and proposal reflect this value clearly.`;
+    else tip = `<strong>Premium rate:</strong> Your rate is on the higher end. Make sure your portfolio and proposal reflect this value clearly.`;
 
     document.getElementById('tip-box').innerHTML = tip;
     document.getElementById('results').classList.add('visible');

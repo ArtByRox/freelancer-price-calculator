@@ -63,3 +63,13 @@ for (const [name, device] of [['320 px', SMALL], ['phone', PHONE], ['desktop', D
     await context.close();
   });
 }
+
+test('the header carries the FreelanceKit name and a link to the other tool', async () => {
+  const { context, page } = await openPage(browser, server.url, PHONE);
+  assert.equal((await page.textContent('header .brand-name')).trim(), 'FreelanceKit');
+  assert.equal(await page.getAttribute('header a.brand-link', 'href'), 'https://artbyrox.github.io/freelancer-contract-generator/');
+  const link = await page.$eval('header a.brand-link', (el) => el.getBoundingClientRect().height);
+  assert.ok(link >= 44, `link height ${link}px`);
+  assert.equal(await page.locator('.tag').count(), 0);
+  await context.close();
+});
